@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agenda Turnos - Red de Centros de Atención Ambulatoria</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="encabezado">
+    <div class="contenedor">
+      <h1>Agenda Turnos</h1>
+      <p>Portal informativo de especialidades, horarios y solicitud de horas médicas</p>
+      <span class="estado-servicio" role="status">
+        Estado general del servicio: Operativo (entorno informativo)
+      </span>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <section class="panel" id="especialidades">
+      <h2>Especialidades médicas disponibles</h2>
+      <p class="aviso">Los horarios mostrados corresponden a bloques referenciales simulados.</p>
+      <table class="tabla-horarios">
+        <thead>
+          <tr>
+            <th>Especialidad</th>
+            <th>Centro ambulatorio</th>
+            <th>Horarios disponibles</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Medicina General</td>
+            <td>Centro Ambulatorio Norte</td>
+            <td>08:30 - 10:00 / 10:30 - 12:30</td>
+          </tr>
+          <tr>
+            <td>Pediatría</td>
+            <td>Centro Ambulatorio Central</td>
+            <td>09:00 - 11:30 / 14:00 - 16:00</td>
+          </tr>
+          <tr>
+            <td>Kinesiología</td>
+            <td>Centro Ambulatorio Sur</td>
+            <td>08:00 - 10:30 / 15:00 - 17:30</td>
+          </tr>
+          <tr>
+            <td>Odontología</td>
+            <td>Centro Ambulatorio Central</td>
+            <td>11:00 - 13:00 / 14:30 - 17:00</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel" id="solicitud-hora">
+      <h2>Formulario de solicitud de hora</h2>
+      <p class="aviso">
+        Formulario no funcional: no envía datos a un servidor externo ni registra reservas reales.
+      </p>
+      <form class="formulario-turno" onsubmit="event.preventDefault(); document.getElementById('mensaje-simulacion').textContent = 'Simulación registrada en pantalla: este formulario no envía solicitudes reales.';">
+        <div class="campo">
+          <label for="nombre">Nombre completo</label>
+          <input type="text" id="nombre" name="nombre" placeholder="Ej. Camila Rojas" required>
+        </div>
+
+        <div class="campo">
+          <label for="especialidad">Especialidad</label>
+          <select id="especialidad" name="especialidad">
+            <option value="medicina-general">Medicina General</option>
+            <option value="pediatria">Pediatría</option>
+            <option value="kinesiologia">Kinesiología</option>
+            <option value="odontologia">Odontología</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="franja">Bloque horario preferido</label>
+          <select id="franja" name="franja">
+            <option value="manana">Mañana (08:30 - 12:30)</option>
+            <option value="tarde">Tarde (14:00 - 17:30)</option>
+          </select>
+        </div>
+
+        <button type="submit" class="boton">Simular solicitud</button>
+        <p id="mensaje-simulacion" class="resultado-simulacion" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <div class="contenedor">
+      <p>Red de Centros de Atención Ambulatoria · Ruta de comprobación: <a href="verificacion.html">verificacion.html</a></p>
+    </div>
+  </footer>
+</body>
+</html>

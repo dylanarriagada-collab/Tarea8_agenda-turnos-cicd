@@ -1,0 +1,123 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+  background-color: #f4f7f9;
+  color: #1f2933;
+}
+
+.contenedor {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1.25rem;
+}
+
+.encabezado {
+  background-color: #0f4c81;
+  color: #ffffff;
+  padding: 1.5rem 0;
+}
+
+.encabezado p {
+  margin-top: 0.35rem;
+  opacity: 0.95;
+}
+
+.estado-servicio {
+  display: inline-block;
+  margin-top: 0.75rem;
+  padding: 0.35rem 0.75rem;
+  background-color: #198754;
+  color: #ffffff;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+
+.panel {
+  background-color: #ffffff;
+  border: 1px solid #d9e2ec;
+  border-radius: 6px;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.panel h2 {
+  margin-bottom: 0.5rem;
+  color: #0f4c81;
+  font-size: 1.25rem;
+}
+
+.aviso {
+  font-size: 0.9rem;
+  color: #52606d;
+  margin-bottom: 1rem;
+}
+
+.tabla-horarios {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla-horarios th,
+.tabla-horarios td {
+  border: 1px solid #cbd2d9;
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+}
+
+.tabla-horarios th {
+  background-color: #e6eef5;
+}
+
+.formulario-turno {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.campo input,
+.campo select {
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #9fb3c8;
+  border-radius: 4px;
+  font-size: 0.95rem;
+}
+
+.boton {
+  width: fit-content;
+  padding: 0.6rem 1.1rem;
+  background-color: #0f4c81;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.boton:hover {
+  background-color: #0b3960;
+}
+
+.resultado-simulacion {
+  font-size: 0.9rem;
+  color: #0f4c81;
+  font-weight: bold;
+}
+
+.pie {
+  text-align: center;
+  font-size: 0.9rem;
+  color: #52606d;
+  padding-bottom: 1.5rem;
+}

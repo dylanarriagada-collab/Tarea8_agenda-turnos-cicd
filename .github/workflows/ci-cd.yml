@@ -1,0 +1,110 @@
+name: CI/CD Agenda Turnos
+
+# Activa el pipeline ante push a main y ante pull_request para validar cambios antes de integrarlos.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Aplica principio de privilegio mínimo otorgando solo lectura al contenido del repositorio.
+permissions:
+  contents: read
+
+# Evita que dos ejecuciones de la misma rama/referencia compitan o mezclen evidencias.
+concurrency:
+  group: agenda-turnos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Job 1: Construye la imagen Docker y verifica los archivos base del portal Agenda Turnos.
+  build:
+    name: Build imagen Agenda Turnos
+    runs-on: ubuntu-latest
+    steps:
+      # Descarga el código fuente del repositorio en el runner.
+      - name: Obtener código del repositorio
+        uses: actions/checkout@v4
+
+      # Comprueba que existan los archivos mínimos del portal estático y la definición de contenedor.
+      - name: Verificar estructura mínima del proyecto
+        run: |
+          test -f src/index.html
+          test -f src/styles.css
+          test -f src/verificacion.html
+          test -f Dockerfile
+
+      # Construye la imagen del servicio Nginx etiquetada con el SHA del commit.
+      - name: Construir imagen Docker
+        run: docker build -t agenda-turnos:${{ github.sha }} .
+
+  # Job 2: Puerta de calidad; depende de build y valida contenido y ruta verificacion.html.
+  test:
+    name: Test de contenido y verificación
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      # Obtiene el código en el job de pruebas.
+      - name: Obtener código del repositorio
+        uses: actions/checkout@v4
+
+      # Verifica que el portal incluya especialidades, horarios, solicitud de hora y verificacion.html.
+      - name: Validar contenido del portal y existencia de verificacion.html
+        run: |
+          grep -qi "Agenda Turnos" src/index.html
+          grep -qi "especialidades" src/index.html
+          grep -qi "horarios" src/index.html
+          grep -qi "solicitud" src/index.html
+          test -s src/verificacion.html
+
+      # Levanta un contenedor temporal y comprueba la respuesta HTTP en / y /verificacion.html.
+      - name: Verificar ruta verificacion.html y respuesta del servicio
+        run: |
+          docker build -t agenda-turnos-test:${{ github.sha }} .
+          docker run -d --name agenda-test -p 8080:80 agenda-turnos-test:${{ github.sha }}
+          trap 'docker rm -f agenda-test >/dev/null 2>&1 || true' EXIT
+
+          for i in $(seq 1 10); do
+            if curl -fsS http://localhost:8080/verificacion.html >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+
+          curl -fsS http://localhost:8080/ | grep -qi "Agenda Turnos"
+          curl -fsS http://localhost:8080/verificacion.html >/dev/null
+
+  # Job 3: Despliegue simulado en desarrollo; requiere test aprobado y ejecutarse solo en main.
+  deploy:
+    name: Deploy controlado en desarrollo
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: development
+    steps:
+      # Descarga el código de la rama main para el despliegue simulado.
+      - name: Obtener código del repositorio
+        uses: actions/checkout@v4
+
+      # Levanta el servicio en entorno simulado usando Docker Compose.
+      - name: Levantar servicio con Docker Compose
+        run: docker compose up -d --build
+
+      # Comprueba el estado de los contenedores y consulta http://localhost:8080/verificacion.html.
+      - name: Comprobar estado del servicio y verificacion.html
+        run: |
+          docker compose ps
+          for i in $(seq 1 10); do
+            if curl -fsS http://localhost:8080/verificacion.html >/dev/null; then
+              echo "Verificación exitosa en http://localhost:8080/verificacion.html"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Fallo al verificar http://localhost:8080/verificacion.html"
+          exit 1
+
+      # Limpia contenedores, red y recursos creados al finalizar el job (éxito o fallo).
+      - name: Limpiar entorno simulado
+        if: always()
+        run: docker compose down --volumes
